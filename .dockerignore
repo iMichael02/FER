@@ -1,0 +1,11 @@
+data
+*.zip
+research
+train.py
+__pycache__
+*.log
+data.zip
+venv
+.venv
+train_colab.ipynb
+.git

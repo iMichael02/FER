@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-multipart
+streamlit
+requests
+numpy
+pillow
+onnxruntime
+opencv-python-headless>=4.8,<5

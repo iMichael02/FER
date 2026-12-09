@@ -1,0 +1,9 @@
+data/
+*.zip
+research/
+__pycache__/
+*.pyc
+*.log
+.venv/
+.DS_Store
+venv/
