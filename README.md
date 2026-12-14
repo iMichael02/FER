@@ -14,8 +14,8 @@ Small CNN (~1.2M params) trained on FER2013 (7 classes: angry, disgust, fear, ha
 exported to ONNX and served with **FastAPI** + **Streamlit** in a single **Docker** image.
 
 - `train.py` – trains the model on `data/{train,test}/<class>/*.jpg`, exports `models/fer_cnn.onnx` (+ `.json` metrics)
-- `app/api.py` – FastAPI: `GET /health`, `POST /predict` (multipart `file`)
-- `app/ui.py` – Streamlit UI (camera or upload) that calls the API
+- `app/api.py` – FastAPI: `GET /health`, `POST /predict` (multipart `file`), `POST /predict_batch` (repeated `files`, up to 32)
+- `app/ui.py` – Streamlit UI (real-time webcam via `app/live/index.html`, or image upload) that calls the API
 - `start.sh` – runs uvicorn on 127.0.0.1:8000 and Streamlit on 0.0.0.0:7860 (the only port a Space exposes)
 
 ## Run locally

@@ -26,19 +26,29 @@ def classify(crops):
     return _softmax(_session.run(None, {"input": x})[0])
 
 
+def predict_batch(images_bgr, fallback_whole_image=True):
+    """Detect faces in every image, then classify all crops in a single model run.
+    If an image has no detected face, optionally treat the whole image as one face crop
+    (useful for already-cropped inputs like FER2013 images)."""
+    results, crops = [], []
+    for image in images_bgr:
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        boxes = detect_faces(gray)
+        detected = bool(boxes)
+        if not boxes and fallback_whole_image:
+            h, w = gray.shape
+            boxes = [(0, 0, w, h)]
+        # resize here so full-size crops are not all held in memory until the model runs
+        crops += [cv2.resize(gray[y:y + h, x:x + w], (48, 48), interpolation=cv2.INTER_AREA)
+                  for x, y, w, h in boxes]
+        results.append({"faces": [{"box": list(b)} for b in boxes], "face_detected": detected})
+    if crops:
+        faces = (f for r in results for f in r["faces"])
+        for face, p in zip(faces, classify(crops)):
+            face["emotion"] = CLASSES[int(p.argmax())]
+            face["probabilities"] = {c: round(float(v), 4) for c, v in zip(CLASSES, p)}
+    return results
+
+
 def predict(image_bgr, fallback_whole_image=True):
-    """Detect faces and classify each. If none is found, optionally treat the whole image as one
-    face crop (useful for already-cropped inputs like FER2013 images)."""
-    gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
-    boxes = detect_faces(gray)
-    detected = bool(boxes)
-    if not boxes and fallback_whole_image:
-        h, w = gray.shape
-        boxes = [(0, 0, w, h)]
-    if not boxes:
-        return {"faces": [], "face_detected": False}
-    probs = classify([gray[y:y + h, x:x + w] for x, y, w, h in boxes])
-    faces = [{"box": list(b), "emotion": CLASSES[int(p.argmax())],
-              "probabilities": {c: round(float(v), 4) for c, v in zip(CLASSES, p)}}
-             for b, p in zip(boxes, probs)]
-    return {"faces": faces, "face_detected": detected}
+    return predict_batch([image_bgr], fallback_whole_image)[0]
